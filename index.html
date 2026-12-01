@@ -112,9 +112,8 @@ function vistaLogin(){
   $("app").innerHTML = `
     <div class="card">
       <h2>Ingresar</h2>
-      <p>Escriba su nombre y su correo. Su progreso se guarda con su correo para que pueda continuar en cualquier equipo.</p>
+      <p>Escriba su nombre completo. Su progreso se guarda con su nombre para que pueda continuar en cualquier equipo.</p>
       <p><input type="text" id="nom" placeholder="Nombre completo"></p>
-      <p><input type="email" id="cor" placeholder="Correo"></p>
       <p><input type="text" id="api" placeholder="Dirección de la app de Google (solo la primera vez)" value="${API}"></p>
       <button class="btn" onclick="entrar()">Entrar</button>
       <div id="err"></div>
@@ -122,9 +121,9 @@ function vistaLogin(){
 }
 
 async function entrar(){
-  const nombre = $("nom").value.trim(), correo = $("cor").value.trim().toLowerCase();
+  const nombre = $("nom").value.trim().replace(/\s+/g," "), correo = "nombre:" + nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const url = $("api").value.trim();
-  if(!nombre || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){ $("err").innerHTML = mensaje("Escriba nombre y un correo válido.", "m-bad"); return; }
+  if(!nombre){ $("err").innerHTML = mensaje("Escriba su nombre.", "m-bad"); return; }
   if(!url.startsWith("https://script.google.com/")){ $("err").innerHTML = mensaje("Falta la dirección de la app de Google (empieza con https://script.google.com/).", "m-bad"); return; }
   API = url; localStorage.setItem("eco2_api", url);
   user = {nombre, correo}; localStorage.setItem("eco2_user", JSON.stringify(user));
@@ -133,7 +132,7 @@ async function entrar(){
 }
 
 function vistaHome(){
-  $("who").textContent = user.nombre + " · " + user.correo;
+  $("who").textContent = user.nombre;
   const filas = DATA.map(m => {
     const e = estadoModulo(m.num);
     const q = mejorQuiz(m.num);
